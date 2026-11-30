@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Text.Json;
 using Jc.Visual.Core;
 using Jc.Visual.Storage.FileSystem;
 using Jc.Visual.Cli;
@@ -46,6 +44,12 @@ namespace Jc.Visual.Cli
             string Actor() => a.Option("actor") ?? Environment.UserName;
             switch (args[0])
             {
+                case "mcp":
+                    a.Validate("config", "store", "project", "targets"); a.RequirePositionals(0);
+                    if (config is null) throw new InvalidDataException("MCP requires an existing jcv.json configuration.");
+                    await McpHost.RunAsync(store, config with { ProjectId = Project() },
+                        Path.GetFullPath(a.Option("targets") ?? "jcv.mcp.json", Path.GetDirectoryName(configPath)!));
+                    return 0;
                 case "projects":
                     a.Validate("config", "store"); a.RequirePositionals(0);
                     Console.WriteLine(VisualJson.Write(await store.ListProjectsAsync())); return 0;
@@ -56,49 +60,30 @@ namespace Jc.Visual.Cli
                 case "ingest":
                 {
                     a.Validate("config", "store", "project", "channel", "source-revision", "source-branch");
-                    var project = Project();
-                    if (!(await store.ListProjectsAsync()).Any(p => p.Id == project)) throw new InvalidDataException("Project is not registered. Run 'jcv init'.");
-                    var start = await engine.BeginAsync(project, Channel(), a.Option("source-revision"), a.Option("source-branch"));
-                    string bundle; int testExit = 0; string? error = null;
                     if (args[0] == "run")
                     {
                         a.RequirePositionals(0);
                         if (a.Command.Length == 0) throw new InvalidDataException("Usage: jcv run -- dotnet test <project>");
-                        bundle = Path.GetFullPath(Path.Combine(".visual", "runs", start.Id, "bundle"));
-                        Directory.CreateDirectory(bundle);
-                        await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(bundle)!, "start.json"), VisualJson.Write(start));
-                        var psi = new ProcessStartInfo(a.Command[0]) { UseShellExecute = false };
-                        foreach (var arg in a.Command.Skip(1)) psi.ArgumentList.Add(arg);
-                        psi.Environment["JCV_BUNDLE"] = bundle;
-                        psi.Environment["JCV_SUITE"] = config?.Suite ?? "visual";
-                        psi.Environment["JCV_RENDER_PROFILE"] = config?.RenderProfile ?? "default-v1";
-                        psi.Environment["JCV_POLICY"] = VisualJson.Write(config?.Policy ?? new());
-                        Process? process = null;
-                        ConsoleCancelEventHandler cancel = (_, e) => { e.Cancel = true; try { process?.Kill(true); } catch (InvalidOperationException) { } };
-                        Console.CancelKeyPress += cancel;
-                        try
-                        {
-                            process = Process.Start(psi) ?? throw new IOException("Could not start test process.");
-                            await process.WaitForExitAsync(); testExit = process.ExitCode;
-                            if (testExit != 0) error = $"Test process exited with code {testExit}. Partial captures retained at {bundle}.";
-                        }
-                        catch (Exception ex) { testExit = -1; error = ex.Message; }
-                        finally { Console.CancelKeyPress -= cancel; process?.Dispose(); }
                     }
-                    else { a.RequirePositionals(1); bundle = Path.GetFullPath(a.Positionals[0]); }
-                    var captured = await CaptureFiles.ReadAsync(bundle);
-                    error = string.Join("\n", new[] { error, captured.Error }.Where(s => s is not null));
-                    var run = await engine.CompleteAsync(start, captured.Snapshots,
-                        (hash, ct) => CaptureFiles.ReadArtifactAsync(bundle, hash, ct), testExit, error.Length == 0 ? null : error);
+                    else a.RequirePositionals(1);
+                    var service = new RunService(store);
+                    var start = await service.BeginAsync(Project(), Channel(), a.Option("source-revision"), a.Option("source-branch"));
+                    RunManifest run;
+                    if (args[0] == "run")
+                    {
+                        using var cancellation = new CancellationTokenSource();
+                        ConsoleCancelEventHandler cancel = (_, e) => { e.Cancel = true; cancellation.Cancel(); };
+                        Console.CancelKeyPress += cancel;
+                        try { run = await service.ExecuteAsync(start, config, a.Command[0], a.Command.Skip(1).ToArray(), Environment.CurrentDirectory, ct: cancellation.Token); }
+                        finally { Console.CancelKeyPress -= cancel; }
+                    }
+                    else run = await service.IngestAsync(start, Path.GetFullPath(a.Positionals[0]));
                     PrintRun(run); return Exit(run);
                 }
                 case "recompare":
                 {
                     a.Validate("config", "store", "project"); a.RequirePositionals(1);
-                    var previous = await store.GetRunAsync(Project(), a.Positionals[0]);
-                    var start = await engine.BeginAsync(Project(), previous.Channel, previous.SourceRevision, previous.SourceBranch);
-                    var run = await engine.CompleteAsync(start, previous.Results.Select(r => r.Snapshot),
-                        (hash, ct) => store.GetArtifactAsync(Project(), hash, ct), previous.TestExitCode, previous.Error);
+                    var run = await new RunService(store).RecompareAsync(Project(), a.Positionals[0]);
                     PrintRun(run); return Exit(run);
                 }
                 case "approve":
@@ -150,6 +135,7 @@ namespace Jc.Visual.Cli
             init --project ID [--name NAME] [--store PATH] [--channel main] [--suite visual] [--profile ID]
             run [--source-revision SHA] [--source-branch BRANCH] -- dotnet test PROJECT
             ingest BUNDLE_DIRECTORY
+            mcp [--targets PATH]  (stdio visual test tools)
             projects | runs
             review [RUN_ID] [--port PORT] [--no-open]
             approve RUN_ID --snapshot KEY [--snapshot KEY…] --reason TEXT [--actor NAME]

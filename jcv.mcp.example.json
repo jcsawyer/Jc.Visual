@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "targets": [
+    {
+      "name": "avalonia-sample",
+      "description": "Capture checkout checkpoints across light/dark themes and two viewport widths.",
+      "executable": "dotnet",
+      "arguments": ["test", "samples/Avalonia.Sample", "--nologo"],
+      "workingDirectory": ".",
+      "timeoutSeconds": 600
+    }
+  ]
+}

@@ -82,6 +82,10 @@ See [docs/bundles.md](docs/bundles.md) for the versioned PNG/JSON interchange. A
 
 Comparison defaults to decoded RGBA equality, so PNG encoding metadata is irrelevant. Configure `policy.channelTolerance` (0–255) and `policy.maxChangedPixelRatio` (0–1) in `jcv.json`, or override per capture. Both boundaries are inclusive; a dimension change always fails. The difference image highlights pixels exceeding tolerance, even if the total is within an allowed ratio. Policies are recorded in results and shown during review. There is no automatic resizing, perceptual matching, retry-to-pass, or baseline update.
 
+## Local MCP server
+
+`jcv mcp --config /absolute/path/jcv.json --targets /absolute/path/jcv.mcp.json` exposes visual testing over stdio. Configure named test commands, then let an MCP client launch runs, poll or cancel execution, inspect results and PNG images, ingest bundles, and recompare candidates. Baseline approval stays in the CLI/browser. See [MCP setup and tool reference](docs/mcp.md) and [sample target configuration](jcv.mcp.example.json).
+
 ## Architecture and next phase
 
 - `Jc.Visual.Core`: versioned DTOs, bundle writer/reader, comparison engine, baseline operations, asynchronous `IVisualStore` boundary, and HTTP DTOs.

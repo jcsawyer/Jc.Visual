@@ -19,3 +19,5 @@ jobs:
       - run: node --test tests/review.test.cjs
       - run: dotnet test Jc.Visual.sln -c Release --nologo
       - run: dotnet pack src/Jc.Visual.Cli -c Release --no-build -o artifacts/packages
+      - run: dotnet tool install --tool-path artifacts/tools --add-source artifacts/packages Jc.Visual.Cli --version 0.1.0
+      - run: node tests/mcp-package-smoke.cjs artifacts/tools/jcv
