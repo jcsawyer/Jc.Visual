@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "snapshots": [
+    {
+      "id": "checkout/confirmed",
+      "suite": "checkout",
+      "environment": {
+        "os": "linux",
+        "architecture": "x64",
+        "profile": "fonts-renderer-v1"
+      },
+      "variant": {
+        "width": 2,
+        "height": 2,
+        "scale": 1,
+        "theme": "dark",
+        "culture": "en-GB"
+      },
+      "artifact": "0000000000000000000000000000000000000000000000000000000000000000",
+      "width": 2,
+      "height": 2,
+      "policy": {
+        "channelTolerance": 0,
+        "maxChangedPixelRatio": 0
+      }
+    }
+  ],
+  "testExitCode": 0,
+  "executionError": null
+}

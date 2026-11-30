@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jc.Visual · Review</title><link rel="stylesheet" href="review.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to review</a>
+<header><a class="brand" href="/">Jc.Visual</a><span>Visual review</span><span id="connection">Local workspace</span></header>
+<div class="shell">
+<aside aria-label="Project and run catalogue">
+<h2>Projects</h2><nav id="projects" aria-label="Projects"></nav>
+<h2>Runs</h2><label for="run-filter">Find a run</label><input type="search" id="run-filter" placeholder="Run ID, branch or channel"><div id="runs"></div>
+</aside>
+<main id="main">
+<div id="notice" role="status" aria-live="polite"></div>
+<section id="empty"><h1>Your visual workspace</h1><p>Select a project and a run to inspect its screenshots.</p><p>Capture a first run with <code>jcv run -- dotnet test</code>.</p></section>
+<section id="review" hidden>
+<div class="run-heading"><div><h1 id="run-title">Run review</h1><p id="run-meta"></p></div><span id="run-status" class="status"></span></div>
+<p id="run-error" class="error" hidden></p>
+<div class="toolbar"><label for="status-filter">Show</label><select id="status-filter"><option value="all">All snapshots</option><option value="changed">Changed</option><option value="new">New</option><option value="matched">Matched</option><option value="error">Errors</option></select><span id="summary"></span></div>
+<div class="workbench">
+<nav id="snapshots" aria-label="Snapshots"></nav>
+<section id="inspector" aria-label="Image comparison" hidden>
+<h2 id="snapshot-title"></h2><p id="snapshot-meta"></p>
+<div class="toolbar"><label for="view-mode">View</label><select id="view-mode"><option value="pair">Side by side</option><option value="overlay">Overlay</option><option value="diff">Difference</option></select><label for="zoom">Zoom</label><select id="zoom"><option value="fit">Fit</option><option value="100">100%</option><option value="200">200%</option></select></div>
+<div id="overlay-control" hidden><label for="opacity">Candidate opacity</label><input id="opacity" type="range" min="0" max="100" value="50"></div>
+<div id="stage" class="stage"></div><p id="metrics"></p><p id="snapshot-error" class="error"></p>
+<details><summary>Snapshot identity and policy</summary><pre id="identity"></pre></details>
+</section></div>
+<form id="approval"><h2>Approve selected snapshots</h2><p id="approval-summary">No snapshots selected.</p><div class="approval-fields"><label>Actor<input id="actor" required maxlength="200"></label><label>Reason<input id="reason" required maxlength="2000" placeholder="Describe the intended visual change"></label></div><button type="submit" id="approve" disabled>Approve selected</button><p id="approval-hint"></p></form>
+<details id="history-panel"><summary>Baseline approval history</summary><ol id="history"></ol></details>
+</section>
+</main></div>
+<script type="application/json" id="bootstrap">__BOOTSTRAP__</script><script src="review.js"></script>
+</body></html>

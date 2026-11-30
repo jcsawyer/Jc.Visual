@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackAsTool>true</PackAsTool>
+    <IsPackable>true</IsPackable>
+    <ToolCommandName>jcv</ToolCommandName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Web/*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Jc.Visual.Core/Jc.Visual.Core.csproj" />
+    <ProjectReference Include="../Jc.Visual.Storage.FileSystem/Jc.Visual.Storage.FileSystem.csproj" />
+  </ItemGroup>
+</Project>

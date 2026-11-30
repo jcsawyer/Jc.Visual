@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "channel": "main",
+  "sourceRevision": "abc123",
+  "sourceBranch": "feature/checkout"
+}

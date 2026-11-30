@@ -1,0 +1,9 @@
+{
+  "runId": "example-run",
+  "expectedRevision": null,
+  "snapshotKeys": [
+    "1111111111111111111111111111111111111111111111111111111111111111"
+  ],
+  "actor": "reviewer",
+  "reason": "Intended checkout design"
+}

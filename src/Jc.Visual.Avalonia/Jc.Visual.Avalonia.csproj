@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Jc.Visual.Core/Jc.Visual.Core.csproj" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.14" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.14" />
+  </ItemGroup>
+</Project>

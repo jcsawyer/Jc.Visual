@@ -1,0 +1,5 @@
+{
+  "code": "revision_conflict",
+  "message": "Baseline changed. Recompare against the current revision before approving.",
+  "requestId": "example-request"
+}

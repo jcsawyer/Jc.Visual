@@ -424,3 +424,11 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Jc.Visual local captures and review artifacts
+bin/
+obj/
+.visual/
+.visual-store/
+artifacts/
+.impeccable/review/

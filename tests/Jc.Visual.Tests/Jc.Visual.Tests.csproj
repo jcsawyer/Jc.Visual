@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Jc.Visual.Core/Jc.Visual.Core.csproj" />
+    <ProjectReference Include="../../src/Jc.Visual.Storage.FileSystem/Jc.Visual.Storage.FileSystem.csproj" />
+    <ProjectReference Include="../../src/Jc.Visual.Cli/Jc.Visual.Cli.csproj" />
+    <ProjectReference Include="../../src/Jc.Visual.Avalonia/Jc.Visual.Avalonia.csproj" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../docs/openapi.json" Link="openapi.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
