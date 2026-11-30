@@ -34,7 +34,7 @@ The review server binds to `127.0.0.1` on an available port. Use `--port 5080 --
 
 ## Capture from existing tests
 
-Configure your test application using `.UseSkia().UseHeadless(new() { UseHeadlessDrawing = false })` and your real styles/resources. Run capture on the Avalonia UI dispatcher, using a compatible Avalonia test-runner attribute or `HeadlessUnitTestSession.StartNew(...).Dispatch(...)` as in the sample.
+Configure your test application using `.UseSkia().UseHeadless(new() { UseHeadlessDrawing = false })` and your real styles/resources. Run capture on the Avalonia UI dispatcher, using a compatible Avalonia test-runner attribute or `HeadlessUnitTestSession.GetOrStartForAssembly(...).Dispatch(...)` with an assembly-level `AvaloniaTestApplication` attribute as in the sample. Keep the cached session alive for the test process; dispatches still isolate each test's application, and reusing the session avoids Avalonia 11's startup/disposal race.
 
 ```csharp
 await VisualCapture.CaptureAsync(window, "checkout/confirmed", new CaptureOptions

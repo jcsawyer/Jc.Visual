@@ -37,7 +37,8 @@ public sealed class McpTests : IDisposable
 
     private async Task<McpClient> ConnectAsync() => await McpClient.CreateAsync(new StdioClientTransport(new()
     {
-        Command = Dotnet, Arguments = [typeof(Commands).Assembly.Location, "mcp", "--config", ConfigPath, "--targets", TargetsPath],
+        // The MCP SDK wraps Windows commands in cmd /c, which mishandles a host path containing spaces.
+        Command = "dotnet", Arguments = [typeof(Commands).Assembly.Location, "mcp", "--config", ConfigPath, "--targets", TargetsPath],
         WorkingDirectory = Path.GetTempPath(), ShutdownTimeout = TimeSpan.FromSeconds(25)
     }), cancellationToken: TestContext.Current.CancellationToken);
 

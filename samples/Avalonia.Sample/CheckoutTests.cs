@@ -10,6 +10,8 @@ using Avalonia.VisualTree;
 using Jc.Visual.Avalonia;
 using Xunit;
 
+[assembly: AvaloniaTestApplication(typeof(Avalonia.Sample.SampleApp))]
+
 namespace Avalonia.Sample;
 
 public sealed class SampleApp : Application
@@ -28,9 +30,9 @@ public sealed class CheckoutTests
     [InlineData("dark", 960)]
     public async Task Checkout_checkpoints(string theme, int width)
     {
-        // StartNew/Dispatch works with any .NET runner, including xUnit v3. With Avalonia's
-        // runner-specific packages the same body can instead be an [AvaloniaFact].
-        using var session = HeadlessUnitTestSession.StartNew(typeof(SampleApp));
+        // Reuse the assembly's dispatcher to avoid Avalonia 11's StartNew/Dispose race.
+        // Dispatch still creates an isolated application for each test.
+        var session = HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SampleApp).Assembly);
         await session.Dispatch(async () =>
         {
             var heading = new TextBlock { Text = "Review your order", FontSize = 28, FontWeight = FontWeight.SemiBold };

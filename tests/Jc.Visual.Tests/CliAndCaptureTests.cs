@@ -8,6 +8,8 @@ using Jc.Visual.Cli;
 using Jc.Visual.Storage.FileSystem;
 using Xunit;
 
+[assembly: AvaloniaTestApplication(typeof(Jc.Visual.Tests.CaptureTestApp))]
+
 namespace Jc.Visual.Tests;
 
 public sealed class CaptureTestApp : Application
@@ -35,7 +37,8 @@ public sealed class CliAndCaptureTests : IDisposable
     }
     [Fact] public async Task Capture_is_deterministic_restores_state_and_rejects_unsupported_scale()
     {
-        using var session = HeadlessUnitTestSession.StartNew(typeof(CaptureTestApp));
+        // Keep the assembly session alive; per-test disposal races with Avalonia 11's startup.
+        var session = HeadlessUnitTestSession.GetOrStartForAssembly(typeof(CaptureTestApp).Assembly);
         await session.Dispatch(async () =>
         {
             var border = new Border { Background = Brushes.Coral };
