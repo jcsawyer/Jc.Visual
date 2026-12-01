@@ -32,6 +32,8 @@ The sample exercises two themes, two widths, and before/after checkpoints using 
 
 The review server binds to `127.0.0.1` on an available port. Use `--port 5080 --no-open` for a predictable URL without launching a browser. Stop it with Ctrl+C.
 
+For a guided end-to-end demo, run `node samples/Review.Demo/demo.mjs start`, then `node samples/Review.Demo/demo.mjs review`. The [illustrated walkthrough](docs/demo.md) covers setting and selectively updating a baseline, cancelling approval, leaving regressions unapproved, fixing and recapturing, stale approvals, and failed-test restrictions. It uses a fresh isolated demo store and real Avalonia screenshots.
+
 ## Capture from existing tests
 
 Configure your test application using `.UseSkia().UseHeadless(new() { UseHeadlessDrawing = false })` and your real styles/resources. Run capture on the Avalonia UI dispatcher, using a compatible Avalonia test-runner attribute or `HeadlessUnitTestSession.GetOrStartForAssembly(...).Dispatch(...)` with an assembly-level `AvaloniaTestApplication` attribute as in the sample. Keep the cached session alive for the test process; dispatches still isolate each test's application, and reusing the session avoids Avalonia 11's startup/disposal race.
