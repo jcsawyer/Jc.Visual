@@ -11,8 +11,8 @@
     <ProjectReference Include="../../src/Jc.Visual.Storage.FileSystem/Jc.Visual.Storage.FileSystem.csproj" />
     <ProjectReference Include="../../src/Jc.Visual.Cli/Jc.Visual.Cli.csproj" />
     <ProjectReference Include="../../src/Jc.Visual.Avalonia/Jc.Visual.Avalonia.csproj" />
-    <PackageReference Include="xunit.v3" Version="3.2.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
   </ItemGroup>
   <ItemGroup>
