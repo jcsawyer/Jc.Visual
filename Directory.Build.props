@@ -8,6 +8,10 @@
     <Authors>Jc.Visual contributors</Authors>
     <Description>Provider-based visual regression testing.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/jcsawyer/Jc.Visual</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jcsawyer/Jc.Visual</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Link="README.md" />

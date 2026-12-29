@@ -18,7 +18,7 @@
 <section id="review" hidden>
 <div class="run-heading"><div><h1 id="run-title">Run review</h1><p id="run-meta"></p></div><span id="run-status" class="status"></span></div>
 <p id="run-error" class="error" hidden></p>
-<div class="toolbar"><label for="status-filter">Show</label><select id="status-filter"><option value="all">All snapshots</option><option value="changed">Changed</option><option value="new">New</option><option value="matched">Matched</option><option value="error">Errors</option></select><span id="summary"></span></div>
+<div class="toolbar"><label for="status-filter">Show</label><select id="status-filter"><option value="all">All snapshots</option><option value="changed">Changed</option><option value="new">New</option><option value="matched">Matched</option><option value="error">Errors</option></select><button type="button" id="select-reviewable" disabled>Select changed &amp; new</button><button type="button" id="clear-selection" disabled>Clear selection</button><span id="summary"></span></div>
 <div class="workbench">
 <nav id="snapshots" aria-label="Snapshots"></nav>
 <section id="inspector" aria-label="Image comparison" hidden>

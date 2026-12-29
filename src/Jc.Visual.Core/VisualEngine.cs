@@ -30,10 +30,12 @@ public sealed class VisualEngine(IVisualStore store)
                 await store.PutArtifactAsync(start.ProjectId, png, ct);
                 if (baseline is null || !baseline.Snapshots.TryGetValue(snapshot.Key, out var approved))
                     results.Add(new(snapshot, VisualStatus.New));
+                else if (approved.Artifact == snapshot.Artifact && approved.Width == snapshot.Width && approved.Height == snapshot.Height)
+                    results.Add(new(snapshot, VisualStatus.Matched, approved.Artifact));
                 else
                 {
                     var comparison = ImageComparer.Compare(await store.GetArtifactAsync(start.ProjectId, approved.Artifact, ct), png, snapshot.Policy);
-                    var diff = await store.PutArtifactAsync(start.ProjectId, comparison.Diff, ct);
+                    var diff = comparison.ChangedPixels > 0 ? await store.PutArtifactAsync(start.ProjectId, comparison.Diff, ct) : null;
                     results.Add(new(snapshot, comparison.Matched ? VisualStatus.Matched : VisualStatus.Changed,
                         approved.Artifact, diff, comparison.ChangedPixels, comparison.Ratio, comparison.Bounds));
                 }

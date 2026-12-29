@@ -3,10 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Themes.Fluent;
 using Avalonia.Media;
-using Avalonia.Animation;
 using Avalonia.Styling;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using Jc.Visual.Avalonia;
 using Xunit;
 
@@ -48,9 +46,9 @@ public sealed class CheckoutTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             // Freeze theme/button transitions before input, so elapsed wall time cannot change pixels.
-            foreach (var visual in window.GetVisualDescendants().Prepend(window).OfType<Animatable>()) visual.Transitions = null;
+            VisualCapture.DisableTransitions(window);
             var options = new CaptureOptions { Width = width, Height = 320, Theme = theme,
-                RenderProfile = "avalonia-11.3.14-inter-no-transitions-v1",
+                RenderProfile = "avalonia11-inter-no-transitions-v1",
                 OutputDirectory = Environment.GetEnvironmentVariable("JCV_BUNDLE") ?? Path.Combine(".visual", "sample", Guid.NewGuid().ToString("N")) };
             try
             {

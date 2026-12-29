@@ -28,7 +28,7 @@ public sealed class ReviewDemoTests
             var options = new CaptureOptions
             {
                 Width = 800, Height = 460, Theme = "light", Culture = "en-GB", Suite = "review-demo",
-                RenderProfile = "avalonia-11.3.14-inter-review-demo-v1"
+                RenderProfile = "avalonia11-inter-review-demo-v1"
             };
             try
             {
