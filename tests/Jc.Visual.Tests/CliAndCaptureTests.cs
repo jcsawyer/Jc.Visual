@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
@@ -60,6 +61,34 @@ public sealed class CliAndCaptureTests : IDisposable
                     Timeout = TimeSpan.FromMilliseconds(30), Ready = ct => Task.Delay(Timeout.InfiniteTimeSpan, ct)
                 }));
                 Assert.Equal(culture, System.Globalization.CultureInfo.CurrentCulture);
+            }
+            finally { window.Close(); }
+            return true;
+        }, TestContext.Current.CancellationToken);
+    }
+    [Fact] public async Task DisableTransitions_clears_and_restores_transitions_during_capture()
+    {
+        var session = HeadlessUnitTestSession.GetOrStartForAssembly(typeof(CaptureTestApp).Assembly);
+        await session.Dispatch(async () =>
+        {
+            var transitions = new Transitions { new DoubleTransition { Property = global::Avalonia.Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(200) } };
+            var border = new Border { Background = Brushes.Coral, Transitions = transitions };
+            var window = new Window { Width = 50, Height = 50, Content = border };
+            var options = new CaptureOptions
+            {
+                Width = 100, Height = 80, OutputDirectory = root, DisableTransitions = true,
+                Ready = _ =>
+                {
+                    Assert.Null(border.Transitions);
+                    return Task.CompletedTask;
+                }
+            };
+            try
+            {
+                await VisualCapture.CaptureAsync(window, "transitions", options);
+                Assert.Same(transitions, border.Transitions);
+                VisualCapture.DisableTransitions(window);
+                Assert.Null(border.Transitions);
             }
             finally { window.Close(); }
             return true;

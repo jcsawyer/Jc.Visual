@@ -54,3 +54,48 @@ test('a failed refresh reports that approval already succeeded', async()=>{
   assert.match(app.get('notice').textContent,/Approved revision .* Could not refresh the review: disconnected/);
   assert.equal(app.run('approving'),false);
 });
+test('select-reviewable picks only changed and new snapshots and clear-selection resets them', async()=>{
+  const app = await workbench();
+  app.run(`
+    activeRun = {
+      id: 'run', channel: 'main', state: 'complete', testExitCode: 0, baselineRevision: null,
+      results: [
+        { status: 'changed', snapshot: { key: 'k-changed', id: 's1', width: 2, height: 2, variant: { theme: 'light', width: 2, height: 2 } } },
+        { status: 'new', snapshot: { key: 'k-new', id: 's2', width: 2, height: 2, variant: { theme: 'dark', width: 2, height: 2 } } },
+        { status: 'matched', snapshot: { key: 'k-matched', id: 's3', width: 2, height: 2, variant: { theme: 'light', width: 2, height: 2 } } }
+      ]
+    };
+    baseline = null; selected = new Set(); showSnapshot = async () => {};
+    approvalState();
+  `);
+  assert.equal(app.get('select-reviewable').disabled, false);
+  assert.equal(app.get('clear-selection').disabled, true);
+  app.get('select-reviewable').onclick();
+  assert.deepEqual([...app.run('selected')], ['k-changed', 'k-new']);
+  assert.equal(app.get('select-reviewable').disabled, true);
+  assert.equal(app.get('clear-selection').disabled, false);
+  app.get('clear-selection').onclick();
+  assert.equal(app.run('selected.size'), 0);
+  assert.equal(app.get('select-reviewable').disabled, false);
+  assert.equal(app.get('clear-selection').disabled, true);
+});
+test('bulk selection buttons stay disabled when approval is disallowed', async()=>{
+  const app = await workbench();
+  app.run(`
+    activeRun = {
+      id: 'run', channel: 'main', state: 'error', testExitCode: 1, baselineRevision: null,
+      results: [
+        { status: 'new', snapshot: { key: 'k-new', id: 's1', width: 2, height: 2, variant: { theme: 'light', width: 2, height: 2 } } }
+      ]
+    };
+    baseline = null; selected = new Set();
+    approvalState();
+  `);
+  assert.equal(app.get('select-reviewable').disabled, true);
+  assert.equal(app.get('clear-selection').disabled, true);
+  app.get('select-reviewable').onclick();
+  assert.equal(app.run('selected.size'), 0);
+  app.run(`activeRun.state = 'complete'; activeRun.testExitCode = 0; boot.offline = true; approvalState();`);
+  assert.equal(app.get('select-reviewable').disabled, true);
+  assert.equal(app.get('clear-selection').disabled, true);
+});

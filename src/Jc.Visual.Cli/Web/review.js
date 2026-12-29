@@ -123,7 +123,13 @@ function canApprove() {
   return activeRun && !boot.offline && activeRun.state === 'complete' && activeRun.testExitCode === 0 &&
     !activeRun.results.some(r => r.status === 'error') && (baseline?.id || null) === activeRun.baselineRevision;
 }
+function reviewableKeys() {
+  return activeRun ? activeRun.results.filter(r => r.status === 'changed' || r.status === 'new').map(r => r.snapshot.key) : [];
+}
 function approvalState() {
+  const reviewable = reviewableKeys();
+  $('select-reviewable').disabled = !canApprove() || approving || !reviewable.length || reviewable.every(k => selected.has(k));
+  $('clear-selection').disabled = !canApprove() || approving || !selected.size;
   $('approval-summary').textContent = `${selected.size} selected · destination ${activeRun?.channel || ''} · expected revision ${short(activeRun?.baselineRevision)}`;
   $('approve').disabled = !canApprove() || !selected.size || approving;
   $('approve').textContent = approving ? 'Approving…' : `Approve selected${selected.size ? ' (' + selected.size + ')' : ''}`;
@@ -181,7 +187,10 @@ async function renderImages() {
     stage.className = `stage${mode === 'overlay' ? ' overlay' : ''}${$('zoom').value !== 'fit' ? ' actual' : ''}`;
     $('overlay-control').hidden = mode !== 'overlay';
     const makeImage = (url, label) => {
-      if (!url) return element('p', label === 'Baseline' ? 'No baseline — this is a new snapshot.' : 'No image available.');
+      if (!url) return element('p', label === 'Baseline' ? 'No baseline — this is a new snapshot.' :
+        label === 'Difference' ? (result.status === 'new' ? 'No difference image — this is a new snapshot.' :
+          result.changedPixels === 0 && result.status === 'matched' ? 'No differences — candidate matches baseline.' : 'No difference image available.') :
+        'No image available.');
       const img = element('img'); img.alt = `${label}: ${result.snapshot.id}`;
       const zoom = $('zoom').value;
       if (zoom !== 'fit') img.onload = () => { img.style.width = img.naturalWidth * Number(zoom) / 100 + 'px'; };
@@ -203,6 +212,16 @@ async function renderImages() {
 }
 $('run-filter').oninput = runButtons;
 $('status-filter').onchange = snapshotButtons;
+$('select-reviewable').onclick = () => {
+  if (!canApprove() || approving) return;
+  for (const key of reviewableKeys()) selected.add(key);
+  snapshotButtons(); approvalState();
+};
+$('clear-selection').onclick = () => {
+  if (!canApprove() || approving || !selected.size) return;
+  selected.clear();
+  snapshotButtons(); approvalState();
+};
 $('view-mode').onchange = $('zoom').onchange = () => renderImages();
 $('opacity').oninput = () => { const image = $('stage').querySelector('.candidate'); if (image) image.style.opacity = Number($('opacity').value) / 100; };
 $('approval').onsubmit = async event => {

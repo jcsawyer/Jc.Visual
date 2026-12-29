@@ -1,5 +1,9 @@
 name: build-and-test
-on: [push, pull_request]
+on:
+  push:
+    branches:
+      - main
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -18,6 +22,6 @@ jobs:
           node-version: '22'
       - run: node --test tests/review.test.cjs
       - run: dotnet test Jc.Visual.sln -c Release --nologo
-      - run: dotnet pack src/Jc.Visual.Cli -c Release --no-build -o artifacts/packages
+      - run: dotnet pack Jc.Visual.sln -c Release --no-build -o artifacts/packages
       - run: dotnet tool install --tool-path artifacts/tools --add-source artifacts/packages Jc.Visual.Cli --version 0.1.0
       - run: node tests/mcp-package-smoke.cjs artifacts/tools/jcv

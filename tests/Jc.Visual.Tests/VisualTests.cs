@@ -167,4 +167,38 @@ public sealed class VisualTests : IDisposable
         await store.SaveRunAsync(run);
         await Assert.ThrowsAsync<InvalidDataException>(() => store.SaveRunAsync(run with { TestExitCode = 9 }));
     }
+    [Fact] public async Task Identical_and_zero_change_matches_omit_diff_artifact_while_changed_pixels_keep_it()
+    {
+        var store = await Store(); var engine = new VisualEngine(store);
+        var baselinePng = Png(color: new SKColor(100, 100, 100));
+        var initial = await Run(store, baselinePng);
+        await engine.ApproveAsync("app", new(initial.Id, null, [initial.Results[0].Snapshot.Key], "tester", "Initial"));
+        var artifactsDir = Path.Combine(root, "projects", "app", "artifacts");
+        var artifactsBefore = Directory.GetFiles(artifactsDir).Length;
+
+        var identical = await Run(store, baselinePng);
+        var identicalResult = Assert.Single(identical.Results);
+        Assert.Equal(VisualStatus.Matched, identicalResult.Status);
+        Assert.Null(identicalResult.DiffArtifact);
+        Assert.Equal(0, identicalResult.ChangedPixels);
+        Assert.Equal(artifactsBefore, Directory.GetFiles(artifactsDir).Length);
+
+        var withinTolerancePng = Png(color: new SKColor(102, 100, 100));
+        var withinTolerance = Entry(withinTolerancePng) with { Policy = new(ChannelTolerance: 2) };
+        var tolStart = await engine.BeginAsync("app", "main");
+        var tolRun = await engine.CompleteAsync(tolStart, [withinTolerance], (_, _) => Task.FromResult(withinTolerancePng));
+        var tolResult = Assert.Single(tolRun.Results);
+        Assert.Equal(VisualStatus.Matched, tolResult.Status);
+        Assert.Null(tolResult.DiffArtifact);
+        Assert.Equal(0, tolResult.ChangedPixels);
+
+        var onePixelPng = Png(color: new SKColor(100, 100, 100), changeOne: true);
+        var allowedRatio = Entry(onePixelPng) with { Policy = new(MaxChangedPixelRatio: 0.25) };
+        var ratioStart = await engine.BeginAsync("app", "main");
+        var ratioRun = await engine.CompleteAsync(ratioStart, [allowedRatio], (_, _) => Task.FromResult(onePixelPng));
+        var ratioResult = Assert.Single(ratioRun.Results);
+        Assert.Equal(VisualStatus.Matched, ratioResult.Status);
+        Assert.NotNull(ratioResult.DiffArtifact);
+        Assert.Equal(1, ratioResult.ChangedPixels);
+    }
 }

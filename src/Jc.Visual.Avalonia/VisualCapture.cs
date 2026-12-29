@@ -1,9 +1,13 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Diagnostics;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Jc.Visual.Core;
 
 namespace Jc.Visual.Avalonia;
@@ -20,11 +24,21 @@ public sealed record CaptureOptions
     public string? OutputDirectory { get; init; }
     public ComparisonPolicy? Policy { get; init; }
     public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(10);
+    public bool DisableTransitions { get; init; }
     public Func<CancellationToken, Task>? Ready { get; init; }
 }
 
 public static class VisualCapture
 {
+    public static void DisableTransitions(global::Avalonia.Visual root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        if (!Dispatcher.UIThread.CheckAccess())
+            throw new InvalidOperationException("DisableTransitions must run on the Avalonia UI thread (for example [AvaloniaFact]).");
+        foreach (var animatable in root.GetVisualDescendants().Prepend(root).OfType<Animatable>())
+            animatable.Transitions = null;
+    }
+
     public static async Task<Snapshot> CaptureAsync(Control controlOrWindow, string snapshotId,
         CaptureOptions? options = null, CancellationToken ct = default)
     {
@@ -45,6 +59,7 @@ public static class VisualCapture
         var previousWidth = window.Width; var previousHeight = window.Height;
         var previousTheme = window.RequestedThemeVariant;
         var previousCulture = CultureInfo.CurrentCulture; var previousUiCulture = CultureInfo.CurrentUICulture;
+        List<(Animatable Target, bool HasLocal, Transitions? Previous)>? savedTransitions = null;
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(options.Culture);
@@ -55,6 +70,18 @@ public static class VisualCapture
             // Avalonia 11 headless uses 1x scaling. Reject unsupported requests instead of mislabelling images.
             if (Math.Abs(window.RenderScaling - options.Scale) > 0.001)
                 throw new NotSupportedException($"Requested scale {options.Scale} but this headless platform renders at {window.RenderScaling}.");
+            if (options.DisableTransitions)
+            {
+                Dispatcher.UIThread.RunJobs();
+                savedTransitions = [];
+                foreach (var animatable in window.GetVisualDescendants().Prepend(window).OfType<Animatable>())
+                {
+                    var diagnostic = animatable.GetDiagnostic(Animatable.TransitionsProperty);
+                    var hasLocal = diagnostic.Priority == BindingPriority.LocalValue;
+                    savedTransitions.Add((animatable, hasLocal, hasLocal ? diagnostic.Value as Transitions : null));
+                    animatable.Transitions = null;
+                }
+            }
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(options.Timeout);
             if (options.Ready is not null) await options.Ready(timeout.Token).WaitAsync(timeout.Token);
@@ -77,6 +104,14 @@ public static class VisualCapture
         }
         finally
         {
+            if (savedTransitions is not null && !ownsWindow)
+            {
+                foreach (var (target, hasLocal, previous) in savedTransitions)
+                {
+                    if (hasLocal) target.SetValue(Animatable.TransitionsProperty, previous);
+                    else target.ClearValue(Animatable.TransitionsProperty);
+                }
+            }
             if (ownsWindow) { window.Close(); window.Content = null; }
             else { window.Width = previousWidth; window.Height = previousHeight; window.RequestedThemeVariant = previousTheme; }
             CultureInfo.CurrentCulture = previousCulture; CultureInfo.CurrentUICulture = previousUiCulture;

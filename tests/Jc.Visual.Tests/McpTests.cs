@@ -94,11 +94,9 @@ public sealed class McpTests : IDisposable
         Assert.Equal(1, Data(await CallAsync(client, "recompare_run", new() { ["runId"] = id })).GetProperty("matched").GetInt32());
         var second = Data(await CallAsync(client, "ingest_bundle", new() { ["directory"] = "input" }));
         Assert.True(second.GetProperty("passed").GetBoolean());
-        foreach (var kind in new[] { "baseline", "diff" })
-        {
-            var result = await CallAsync(client, "get_snapshot_image", new() { ["runId"] = second.GetProperty("id").GetString(), ["snapshotKey"] = snapshot.Key, ["kind"] = kind });
-            Assert.False(result.IsError is true); Assert.Single(result.Content.OfType<ImageContentBlock>());
-        }
+        var baselineImage = await CallAsync(client, "get_snapshot_image", new() { ["runId"] = second.GetProperty("id").GetString(), ["snapshotKey"] = snapshot.Key, ["kind"] = "baseline" });
+        Assert.False(baselineImage.IsError is true); Assert.Single(baselineImage.Content.OfType<ImageContentBlock>());
+        Assert.True((await CallAsync(client, "get_snapshot_image", new() { ["runId"] = second.GetProperty("id").GetString(), ["snapshotKey"] = snapshot.Key, ["kind"] = "diff" })).IsError);
         var page = Data(await CallAsync(client, "list_runs", new() { ["limit"] = 1 }));
         Assert.Equal(3, page.GetProperty("total").GetInt32());
         Assert.Equal(1, page.GetProperty("nextOffset").GetInt32());

@@ -73,7 +73,7 @@ Use `jcv.exe` on Windows. For source development, use `dotnet` as the command an
 
 All metadata tools return structured content and text. Pages default to 50 entries, allow 1–200, and return `total` and nullable `nextOffset`. Projects and channels default to the selected configuration. Missing channels have an empty baseline.
 
-Images are fetched separately and must belong to the specified run and snapshot. Previews retain aspect ratio, fit within 1600 pixels on the longest edge, and are limited to 4 MiB of base64 PNG data. Labels give original and preview dimensions. Pixel bounds and comparisons always describe original images. Original artifacts remain unchanged; use `jcv review` to inspect originals when a preview exceeds the response limit. New snapshots have no baseline or diff image.
+Images are fetched separately and must belong to the specified run and snapshot. Previews retain aspect ratio, fit within 1600 pixels on the longest edge, and are limited to 4 MiB of base64 PNG data. Labels give original and preview dimensions. Pixel bounds and comparisons always describe original images. Original artifacts remain unchanged; use `jcv review` to inspect originals when a preview exceeds the response limit. New snapshots have no baseline or diff image; exact matches with zero changed pixels also omit the diff image.
 
 Bundle imports must remain within the targets file's workspace. Imports reject symbolic links/reparse points, including links inside bundles. Use completed bundles from trusted producers; do not modify their directories concurrently with ingestion.
 

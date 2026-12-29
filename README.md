@@ -6,7 +6,7 @@ The first release provides an Avalonia capture SDK, shared filesystem store, com
 
 ## Build and try it
 
-Requires .NET 10. The Avalonia adapter is pinned to 11.3.14.
+Targets `.NET 10` (built with the `.NET 11` SDK via `global.json`). The Avalonia adapter targets Avalonia `11.x` (see [Jc.Visual.Avalonia.csproj](src/Jc.Visual.Avalonia/Jc.Visual.Avalonia.csproj) for the pinned version).
 
 ```sh
 dotnet build Jc.Visual.sln
@@ -34,6 +34,16 @@ The review server binds to `127.0.0.1` on an available port. Use `--port 5080 --
 
 For a guided end-to-end demo, run `node samples/Review.Demo/demo.mjs start`, then `node samples/Review.Demo/demo.mjs review`. The [illustrated walkthrough](docs/demo.md) covers setting and selectively updating a baseline, cancelling approval, leaving regressions unapproved, fixing and recapturing, stale approvals, and failed-test restrictions. It uses a fresh isolated demo store and real Avalonia screenshots.
 
+### Installing published packages
+
+Tagged releases (`v*`) publish `Jc.Visual.Core`, `Jc.Visual.Storage.FileSystem`, `Jc.Visual.Avalonia`, and `Jc.Visual.Cli` to GitHub Packages (`https://nuget.pkg.github.com/jcsawyer/index.json`). Configure that feed in your consumer's `nuget.config`, reference `Jc.Visual.Avalonia` (or `Jc.Visual.Core`) in your test project, and install the CLI as a local tool:
+
+```sh
+dotnet new tool-manifest
+dotnet tool install Jc.Visual.Cli --version <VERSION>
+dotnet jcv init --project my-app --name "My App"
+```
+
 ## Capture from existing tests
 
 Configure your test application using `.UseSkia().UseHeadless(new() { UseHeadlessDrawing = false })` and your real styles/resources. Run capture on the Avalonia UI dispatcher, using a compatible Avalonia test-runner attribute or `HeadlessUnitTestSession.GetOrStartForAssembly(...).Dispatch(...)` with an assembly-level `AvaloniaTestApplication` attribute as in the sample. Keep the cached session alive for the test process; dispatches still isolate each test's application, and reusing the session avoids Avalonia 11's startup/disposal race.
@@ -49,9 +59,9 @@ await VisualCapture.CaptureAsync(window, "checkout/confirmed", new CaptureOption
 });
 ```
 
-`jcv run` supplies `JCV_BUNDLE`, `JCV_SUITE`, `JCV_RENDER_PROFILE`, and `JCV_POLICY` to the child process. Explicit capture options override these defaults. `Ready` has a configurable ten-second default timeout. Capture once the application has reached a deterministic state: freeze clocks/data, disable animations/carets where appropriate, bundle fonts, and wait for actual readiness rather than sleeping. The helper sets culture/theme and restores them afterward. It closes only windows it creates to host standalone controls.
+`jcv run` supplies `JCV_BUNDLE`, `JCV_SUITE`, `JCV_RENDER_PROFILE`, and `JCV_POLICY` to the child process. Explicit capture options override these defaults. `Ready` has a configurable ten-second default timeout. Capture once the application has reached a deterministic state: freeze clocks/data, disable animations/carets where appropriate (use `DisableTransitions = true` in `CaptureOptions` to clear and restore transitions during capture, or call `VisualCapture.DisableTransitions(window)` before interacting with a window), bundle fonts, and wait for actual readiness rather than sleeping. The helper sets culture/theme and restores them afterward. It closes only windows it creates to host standalone controls.
 
-Avalonia 11 headless currently renders at 1x in this adapter. Unsupported scale requests fail explicitly; viewport and theme variants are supported. Capture cannot validate native window decorations, native embedded views, desktop compositor behaviour, or platform input integration. Use separate rendering profiles/baselines for different OS/architecture/font/renderer environments.
+Avalonia 11 headless currently renders at 1x in this adapter. Unsupported scale requests fail explicitly; viewport and theme variants are supported. Capture cannot validate native window decorations, native embedded views, desktop compositor behaviour, or platform input integration. Use separate rendering profiles/baselines for different OS/architecture/font/renderer environments, and prefer coarse rendering-stack epochs (such as `app-fonts-avalonia11-skia2-v1`) over patch versions so routine dependency updates don't churn snapshot keys.
 
 ## Central store and baseline workflow
 
@@ -82,7 +92,7 @@ Exit codes: **0** all matched; **1** new/changed snapshots; **2** execution, cap
 
 See [docs/bundles.md](docs/bundles.md) for the versioned PNG/JSON interchange. A browser, mobile runner, or other UI framework can create a bundle and run `jcv ingest DIRECTORY` without referencing Avalonia. Ingestion and Avalonia captures use identical baseline, review, and approval operations.
 
-Comparison defaults to decoded RGBA equality, so PNG encoding metadata is irrelevant. Configure `policy.channelTolerance` (0–255) and `policy.maxChangedPixelRatio` (0–1) in `jcv.json`, or override per capture. Both boundaries are inclusive; a dimension change always fails. The difference image highlights pixels exceeding tolerance, even if the total is within an allowed ratio. Policies are recorded in results and shown during review. There is no automatic resizing, perceptual matching, retry-to-pass, or baseline update.
+Comparison defaults to decoded RGBA equality, so PNG encoding metadata is irrelevant. Configure `policy.channelTolerance` (0–255) and `policy.maxChangedPixelRatio` (0–1) in `jcv.json`, or override per capture. Both boundaries are inclusive; a dimension change always fails. Exact matches with zero changed pixels omit storing a diff PNG (identical artifact hashes also skip decoding). When one or more pixels exceed tolerance, a difference image highlighting those pixels is stored even if the total is within an allowed ratio. Policies are recorded in results and shown during review. There is no automatic resizing, perceptual matching, retry-to-pass, or baseline update.
 
 ## Local MCP server
 
