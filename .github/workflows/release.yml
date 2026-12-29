@@ -24,7 +24,7 @@ jobs:
           dotnet-version: '11.0.x'
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
       - name: Determine and validate package version
         id: version
         shell: bash
