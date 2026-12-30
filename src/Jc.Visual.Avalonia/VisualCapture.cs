@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Diagnostics;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -98,7 +99,7 @@ public static class VisualCapture
             Dispatcher.UIThread.RunJobs();
             using var frame = window.GetLastRenderedFrame() ?? throw new InvalidOperationException("No rendered frame. Configure UseSkia() and UseHeadlessDrawing = false.");
             using var buffer = new MemoryStream();
-            frame.Save(buffer);
+            frame.Save(buffer, PngBitmapEncoderOptions.Default);
             return await CaptureFiles.WriteAsync(output, snapshotId, suite, RenderEnvironment.Current(profile),
                 new(options.Width, options.Height, window.RenderScaling, options.Theme, options.Culture), buffer.ToArray(), policy, ct);
         }
