@@ -11,8 +11,8 @@ on:
         type: string
 
 permissions:
-  contents: read
-  packages: write
+  contents: write
+  id-token: write
 
 jobs:
   release:
@@ -51,9 +51,31 @@ jobs:
         run: |
           dotnet tool install --tool-path artifacts/tools --add-source artifacts/packages Jc.Visual.Cli --version "${{ steps.version.outputs.value }}"
           node tests/mcp-package-smoke.cjs artifacts/tools/jcv
-      - name: Push packages to GitHub Packages
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: jcsawyer
+      - name: Push packages to NuGet.org
         run: |
           dotnet nuget push "artifacts/packages/*.nupkg" \
-            --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" \
-            --api-key "${{ secrets.GITHUB_TOKEN }}" \
+            --source "https://api.nuget.org/v3/index.json" \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
             --skip-duplicate
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.value }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" artifacts/packages/*.nupkg --clobber
+          else
+            args=(--target "$TARGET_SHA" --title "$tag" --generate-notes)
+            if [[ "$VERSION" == *-* ]]; then
+              args+=(--prerelease)
+            fi
+            gh release create "$tag" artifacts/packages/*.nupkg "${args[@]}"
+          fi
