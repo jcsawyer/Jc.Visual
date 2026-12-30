@@ -161,8 +161,17 @@ public sealed class McpTests : IDisposable
         {
             id = Data(await CallAsync(client, "start_run", new() { ["target"] = "tree" })).GetProperty("runId").GetString()!;
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-            while (!File.Exists(Path.Combine(Bundle, "child.pid"))) await Task.Delay(25, timeout.Token);
-            var pid = int.Parse(await File.ReadAllTextAsync(Path.Combine(Bundle, "child.pid")));
+            var pidPath = Path.Combine(Bundle, "child.pid");
+            int pid;
+            while (true)
+            {
+                try
+                {
+                    pid = int.Parse(await File.ReadAllTextAsync(pidPath, timeout.Token));
+                    break;
+                }
+                catch (IOException) { await Task.Delay(25, timeout.Token); }
+            }
             await client.DisposeAsync();
             try { using var child = Process.GetProcessById(pid); Assert.True(child.HasExited); }
             catch (ArgumentException) { /* Process was reaped. */ }

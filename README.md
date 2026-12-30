@@ -36,7 +36,7 @@ For a guided end-to-end demo, run `node samples/Review.Demo/demo.mjs start`, the
 
 ### Installing published packages
 
-Tagged releases (`v*`) publish `Jc.Visual.Core`, `Jc.Visual.Storage.FileSystem`, `Jc.Visual.Avalonia`, and `Jc.Visual.Cli` to GitHub Packages (`https://nuget.pkg.github.com/jcsawyer/index.json`). Configure that feed in your consumer's `nuget.config`, reference `Jc.Visual.Avalonia` (or `Jc.Visual.Core`) in your test project, and install the CLI as a local tool:
+Tagged releases (`v*`) publish `Jc.Visual.Core`, `Jc.Visual.Storage.FileSystem`, `Jc.Visual.Avalonia`, and `Jc.Visual.Cli` to [NuGet.org](https://www.nuget.org/) and attach the `.nupkg` files to the corresponding GitHub Release — no custom `nuget.config` is needed. Reference `Jc.Visual.Avalonia` (or `Jc.Visual.Core`) in your test project, and install the CLI as a local tool:
 
 ```sh
 dotnet new tool-manifest
