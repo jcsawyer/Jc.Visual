@@ -2,7 +2,10 @@ using System.Diagnostics;
 
 if (args[0] == "child")
 {
-    await File.WriteAllTextAsync(Path.Combine(args[1], "child.pid"), Environment.ProcessId.ToString());
+    var target = Path.Combine(args[1], "child.pid");
+    var temp = target + ".tmp";
+    await File.WriteAllTextAsync(temp, Environment.ProcessId.ToString());
+    File.Move(temp, target);
     await Task.Delay(Timeout.Infinite);
     return 0;
 }
